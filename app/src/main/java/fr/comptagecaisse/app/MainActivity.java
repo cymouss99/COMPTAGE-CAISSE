@@ -233,11 +233,16 @@ public class MainActivity extends Activity {
         inputDisplay.setText("Quantité : " + (currentInput.isEmpty() ? "0" : currentInput) + "     " + names[selected]);
     }
 
-    private void validateEntry() {
+    private void commitCurrent() {
+        if (currentInput.isEmpty()) return;
         long value = 0;
-        try { if (!currentInput.isEmpty()) value = Long.parseLong(currentInput); } catch (Exception ignored) {}
+        try { value = Long.parseLong(currentInput); } catch (Exception ignored) {}
         if (tab == 0) noteQty[selected] = value; else coinQty[selected] = value;
         currentInput = "";
+    }
+
+    private void validateEntry() {
+        commitCurrent();
         int max = tab == 0 ? noteNames.length : coinNames.length;
         if (selected < max - 1) selected++;
         render();
