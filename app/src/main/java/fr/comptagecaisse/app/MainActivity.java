@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
     private long[] noteQty = new long[4], coinQty = new long[8];
     private String currentInput = "";
     private LinearLayout root, tabs, rows;
-    private TextView notesTab, coinsTab, inputDisplay;
+    private TextView notesTab, coinsTab, inputDisplay, sumDisplay;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -59,6 +59,16 @@ public class MainActivity extends Activity {
         coinsTab = tabButton("PIÈCES", 1);
         tabs.addView(notesTab, new LinearLayout.LayoutParams(0, -1, 1));
         tabs.addView(coinsTab, new LinearLayout.LayoutParams(0, -1, 1));
+
+        sumDisplay = new TextView(this);
+        sumDisplay.setTextColor(blue);
+        sumDisplay.setTextSize(20);
+        sumDisplay.setTypeface(null, Typeface.BOLD);
+        sumDisplay.setGravity(Gravity.CENTER);
+        sumDisplay.setBackground(round(0xff263b55, 10));
+        LinearLayout.LayoutParams sumLp = new LinearLayout.LayoutParams(-1, dp(44));
+        sumLp.topMargin = dp(7);
+        root.addView(sumDisplay, sumLp);
 
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
@@ -165,18 +175,13 @@ public class MainActivity extends Activity {
         if (tab == 0) {
             for (int i = 0; i < names.length; i++) addDenomination(rows, i, names, cents, quantities, true);
         } else {
-            for (int r = 0; r < 4; r++) {
-                LinearLayout line = new LinearLayout(this);
-                line.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 0, 1);
-                lp.bottomMargin = dp(5);
-                rows.addView(line, lp);
-                addDenomination(line, r * 2, names, cents, quantities, false);
-                addDenomination(line, r * 2 + 1, names, cents, quantities, false);
+            for (int i = 0; i < names.length; i++) {
+                addDenomination(rows, i, names, cents, quantities, true);
             }
         }
 
         inputDisplay.setText((currentInput.isEmpty() ? "0" : currentInput) + "     " + names[selected]);
+        sumDisplay.setText("SOMME : " + money(totalCents()));
     }
 
     private void addDenomination(LinearLayout parent, int index, String[] names, int[] cents, long[] quantities, boolean fullWidth) {
@@ -232,6 +237,19 @@ public class MainActivity extends Activity {
         int max = tab == 0 ? noteNames.length : coinNames.length;
         if (selected < max - 1) selected++;
         render();
+    }
+
+    private long totalCents() {
+        long total = 0;
+        for (int i = 0; i < noteQty.length; i++) total += noteQty[i] * noteCents[i];
+        for (int i = 0; i < coinQty.length; i++) total += coinQty[i] * coinCents[i];
+        if (!currentInput.isEmpty()) {
+            long liveQty = 0;
+            try { liveQty = Long.parseLong(currentInput); } catch (Exception ignored) {}
+            if (tab == 0) total += (liveQty - noteQty[selected]) * noteCents[selected];
+            else total += (liveQty - coinQty[selected]) * coinCents[selected];
+        }
+        return total;
     }
 
     private String money(long cents) {
