@@ -3,13 +3,15 @@
 Application Android de comptage d'espèces pour téléphone Redmi.
 
 ## Fonctionnalités
+- Interface sombre, sans mode plein écran.
 - Onglets BILLETS et PIÈCES.
-- Saisie avec pavé numérique intégré.
+- Toutes les pièces affichées simultanément, en grille de deux colonnes sans défilement.
+- Saisie avec pavé numérique intégré (aucun clavier Android).
 - Bouton vert pour valider la quantité et passer à la coupure suivante.
 - Bouton rouge pour effacer uniquement la saisie en cours.
 - Sélection d'une autre coupure : la saisie en cours est validée automatiquement.
-- Effacement général avec confirmation.
-- Totaux billets, pièces et somme générale calculés en centimes.
+- Bouton gris EFFACER TOUT avec confirmation, qui remet tout le comptage à zéro.
+- Aucun total billets/pièces/général affiché.
 
 ## Télécharger l'APK
 Chaque push sur `main` déclenche une compilation GitHub Actions. Ouvrir l'onglet **Actions**, sélectionner **Android APK**, puis télécharger l'artefact **Comptage-Caisse-APK** du dernier lancement réussi.
