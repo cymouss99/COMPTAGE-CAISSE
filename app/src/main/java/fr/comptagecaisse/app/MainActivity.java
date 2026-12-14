@@ -146,14 +146,14 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(key); b.setTextSize(key.equals("✓") ? 23 : 20);
         b.setTypeface(null, Typeface.BOLD);
-        int color = key.equals("✓") ? green : key.equals("⌫") ? red : Color.WHITE;
-        b.setTextColor(key.equals("✓") || key.equals("⌫") ? Color.WHITE : navy);
+        int color = key.equals("✓") ? green : key.equals("❌") ? red : Color.WHITE;
+        b.setTextColor(key.equals("✓") || key.equals("❌") ? Color.WHITE : navy);
         b.setBackground(round(color, 12));
         b.setPadding(0, 0, 0, 0);
         b.setOnClickListener(v -> {
             if (key.equals("✓")) validateEntry();
-            else if (key.equals("⌫")) {
-                if (!currentInput.isEmpty()) currentInput = currentInput.substring(0, currentInput.length()-1);
+            else if (key.equals("❌")) {
+                currentInput = "";
                 render();
             } else {
                 if (currentInput.length() < 7) currentInput = currentInput.equals("0") ? key : currentInput + key;
