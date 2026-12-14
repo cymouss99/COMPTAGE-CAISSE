@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
         displayLp.topMargin = dp(8);
         root.addView(inputDisplay, displayLp);
 
-        String[][] keys = {{"7","8","9"},{"4","5","6"},{"1","2","3"},{"⌫","0","✓"}};
+        String[][] keys = {{"7","8","9"},{"4","5","6"},{"1","2","3"},{"❌","0","✓"}};
         for (int r = 0; r < keys.length; r++) {
             LinearLayout line = new LinearLayout(this);
             line.setOrientation(LinearLayout.HORIZONTAL);
@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(label); t.setTextSize(15); t.setTypeface(null, Typeface.BOLD);
         t.setGravity(Gravity.CENTER); t.setTextColor(navy);
-        t.setOnClickListener(v -> { tab = (t == notesTab ? 0 : 1); selected = 0; currentInput = ""; render(); });
+        t.setOnClickListener(v -> { commitCurrent(); tab = (t == notesTab ? 0 : 1); selected = 0; currentInput = ""; render(); });
         return t;
     }
 
@@ -217,7 +217,7 @@ public class MainActivity extends Activity {
             subtotal.setTextColor(blue);
             subtotal.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
             row.addView(subtotal, new LinearLayout.LayoutParams(dp(92), -2));
-            row.setOnClickListener(v -> { selected = index; currentInput = ""; render(); });
+            row.setOnClickListener(v -> { commitCurrent(); selected = index; currentInput = ""; render(); });
         }
 
         long notes = total(noteQty, noteCents);
