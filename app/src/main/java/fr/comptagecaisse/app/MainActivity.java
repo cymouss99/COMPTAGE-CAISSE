@@ -24,7 +24,8 @@ public class MainActivity extends Activity {
   }
   String recapImageName(boolean notes,int index){
     int cents=notes?bv[index]:cv[index];
-    return String.format(Locale.US,"%.2f.png",cents/100.0);
+    if(cents%100==0)return (cents/100)+".png";
+    return String.format(Locale.US,"0.%02d.png",cents);
   }
   ImageView recapImage(boolean notes,int index,int width){
     ImageView image=new ImageView(this);
