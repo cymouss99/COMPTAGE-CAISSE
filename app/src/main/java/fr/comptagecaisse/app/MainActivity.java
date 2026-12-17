@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
     landscape=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
     LinearLayout root=column();root.setBackgroundColor(BLACK);
     // Keep Android status/navigation bars visible and give them more breathing room.
-    root.setPadding(dp(14),dp(22),dp(14),dp(24));setContentView(root);
+    root.setPadding(dp(14),dp(36),dp(14),dp(24));setContentView(root);
     if(landscape){
       total=text("TOTAL GÉNÉRAL   "+money(total()),18,BLUE,true);total.setGravity(Gravity.CENTER);total.setBackground(bg(0xff101d2b,9));
       root.addView(total,new LinearLayout.LayoutParams(-1,dp(34)));
@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
   void confirmClear(){new AlertDialog.Builder(this).setTitle("Effacer le comptage ?").setMessage("Toutes les quantités seront remises à zéro.").setNegativeButton("ANNULER",null).setPositiveButton("EFFACER",(d,w)->{nq=new long[4];cq=new long[8];input="";selected=0;save();refresh();}).show();}
   void showRecap(){
     commit();refresh();
-    LinearLayout content=column();content.setPadding(dp(14),dp(14),dp(14),dp(14));content.setBackgroundColor(Color.BLACK);
+    LinearLayout content=column();content.setPadding(dp(10),dp(10),dp(10),dp(10));content.setBackgroundColor(Color.BLACK);
     LinearLayout rows;
     if(landscape){
       rows=row();
@@ -174,19 +174,23 @@ public class MainActivity extends Activity {
     if(window!=null){
       android.util.DisplayMetrics dm=new android.util.DisplayMetrics();getWindowManager().getDefaultDisplay().getMetrics(dm);
       window.setBackgroundDrawableResource(android.R.color.transparent);
-      window.setLayout((int)(dm.widthPixels*(landscape?.96f:.98f)),(int)(dm.heightPixels*(landscape?.91f:.95f)));
+      window.setLayout((int)(dm.widthPixels*(landscape?.98f:.98f)),(int)(dm.heightPixels*(landscape?.98f:.95f)));
     }
   }
   LinearLayout recapColumn(boolean notes){
     LinearLayout col=column();String[] names=notes?bn:cn;int[] vals=notes?bv:cv;long[] qs=notes?nq:cq;
+    TextView heading=text(notes?"BILLETS":"PIÈCES",landscape?11:13,BLUE,true);heading.setGravity(Gravity.CENTER);
+    col.addView(heading,new LinearLayout.LayoutParams(-1,dp(landscape?20:26)));
     for(int i=0;i<names.length;i++){
-      LinearLayout r=row();r.setPadding(dp(4),dp(2),dp(5),dp(2));r.setBackground(bg(PANEL,6));
-      LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(notes?48:44));rp.setMargins(dp(2),dp(3),dp(2),dp(3));col.addView(r,rp);
-      ImageView image=recapImage(notes,i,notes?70:48);
-      r.addView(image,new LinearLayout.LayoutParams(dp(notes?70:48),-1));
-      TextView n=text(names[i],14,Color.WHITE,true);r.addView(n,new LinearLayout.LayoutParams(0,-2,1));
-      TextView q=text("× "+qs[i],15,Color.WHITE,true);q.setGravity(Gravity.CENTER);r.addView(q,new LinearLayout.LayoutParams(dp(64),-2));
-      TextView a=text(money(qs[i]*vals[i]),14,BLUE,true);a.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);r.addView(a,new LinearLayout.LayoutParams(dp(88),-2));
+      LinearLayout r=row();r.setPadding(dp(3),dp(1),dp(3),dp(1));r.setBackground(bg(PANEL,6));
+      int rowHeight=landscape?(notes?34:25):(notes?48:44);
+      LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(rowHeight));rp.setMargins(dp(1),dp(1),dp(1),dp(1));col.addView(r,rp);
+      int imageWidth=landscape?(notes?48:30):(notes?70:48);
+      ImageView image=recapImage(notes,i,imageWidth);
+      r.addView(image,new LinearLayout.LayoutParams(dp(imageWidth),-1));
+      TextView n=text(names[i],landscape?11:14,Color.WHITE,true);r.addView(n,new LinearLayout.LayoutParams(0,-2,1));
+      TextView q=text("× "+qs[i],landscape?11:15,Color.WHITE,true);q.setGravity(Gravity.CENTER);r.addView(q,new LinearLayout.LayoutParams(dp(landscape?43:64),-2));
+      TextView a=text(money(qs[i]*vals[i]),landscape?10:14,BLUE,true);a.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);r.addView(a,new LinearLayout.LayoutParams(dp(landscape?61:88),-2));
     }
     return col;
   }
