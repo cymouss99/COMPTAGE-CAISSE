@@ -55,8 +55,8 @@ public class MainActivity extends Activity {
       lists.addView(notePane,new LinearLayout.LayoutParams(0,-1,1));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-1,1.35f);cp.leftMargin=dp(5);lists.addView(coinPane,cp);
       body.addView(makeKeypad(),new LinearLayout.LayoutParams(0,-1,0.9f));
     } else {
-      LinearLayout tabs=row();tabs.setBackground(bg(PANEL,9));root.addView(tabs,new LinearLayout.LayoutParams(-1,dp(40)));
-      Button a=tab("BILLETS",0),b=tab("PIÈCES",1);tabs.addView(a,new LinearLayout.LayoutParams(0,-1,1));tabs.addView(b,new LinearLayout.LayoutParams(0,-1,1));
+      LinearLayout tabs=row();tabs.setBackground(bg(PANEL,9));
+      Button a=tab("BILLETS",0),b=tab("PIÈCES",1);tabs.addView(a,new LinearLayout.LayoutParams(0,-1,1));tabs.addView(b,new LinearLayout.LayoutParams(0,-1,1));root.addView(tabs,1,new LinearLayout.LayoutParams(-1,dp(40)));
       portraitList=column();LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-1,0,1);pl.topMargin=dp(5);root.addView(portraitList,pl);
       body.addView(makeKeypad(),new LinearLayout.LayoutParams(-1,dp(174)));
       Button recap=action("VOIR COMPTAGE",0xff24517a);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(37));rp.topMargin=dp(4);root.addView(recap,rp);recap.setOnClickListener(v->showRecap());
