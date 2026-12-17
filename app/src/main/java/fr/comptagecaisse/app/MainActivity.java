@@ -3,6 +3,7 @@ package fr.comptagecaisse.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.res.Configuration;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -37,9 +38,11 @@ public class MainActivity extends Activity {
     private String currentInput = "";
     private TextView notesTab, coinsTab, inputDisplay, sumDisplay;
     private GridLayout denominations;
+    private SharedPreferences savedCounts;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        savedCounts = getSharedPreferences("comptage_caisse", MODE_PRIVATE);
         Window window = getWindow();
         window.setStatusBarColor(BLACK);
         window.setNavigationBarColor(BLACK);
@@ -54,6 +57,12 @@ public class MainActivity extends Activity {
             long[] c = state.getLongArray("coins");
             if (n != null && n.length == 4) noteQty = n;
             if (c != null && c.length == 8) coinQty = c;
+        } else {
+            tab = savedCounts.getInt("tab", 0);
+            selected = savedCounts.getInt("selected", 0);
+            currentInput = savedCounts.getString("input", "");
+            for (int i = 0; i < noteQty.length; i++) noteQty[i] = savedCounts.getLong("note_" + i, 0);
+            for (int i = 0; i < coinQty.length; i++) coinQty[i] = savedCounts.getLong("coin_" + i, 0);
         }
         buildUi();
         render();
@@ -175,6 +184,7 @@ public class MainActivity extends Activity {
                 coinQty = new long[8];
                 currentInput = "";
                 selected = 0;
+                saveCounts();
                 render();
             }).show());
     }
@@ -209,9 +219,11 @@ public class MainActivity extends Activity {
             if (key.equals("✓")) validateEntry();
             else if (key.equals("⌫")) {
                 if (!currentInput.isEmpty()) currentInput = currentInput.substring(0, currentInput.length() - 1);
+                saveCounts();
                 render();
             } else {
                 if (currentInput.length() < 7) currentInput = currentInput.equals("0") ? key : currentInput + key;
+                saveCounts();
                 render();
             }
         });
@@ -351,6 +363,23 @@ public class MainActivity extends Activity {
         if (tab == 0) noteQty[selected] = value;
         else coinQty[selected] = value;
         currentInput = "";
+        saveCounts();
+    }
+
+    @Override protected void onPause() {
+        saveCounts();
+        super.onPause();
+    }
+
+    private void saveCounts() {
+        if (savedCounts == null) return;
+        SharedPreferences.Editor editor = savedCounts.edit();
+        editor.putInt("tab", tab);
+        editor.putInt("selected", selected);
+        editor.putString("input", currentInput);
+        for (int i = 0; i < noteQty.length; i++) editor.putLong("note_" + i, noteQty[i]);
+        for (int i = 0; i < coinQty.length; i++) editor.putLong("coin_" + i, coinQty[i]);
+        editor.apply();
     }
 
     private void validateEntry() {
