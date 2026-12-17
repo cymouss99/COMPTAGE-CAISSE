@@ -45,28 +45,33 @@ public class MainActivity extends Activity {
   LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
   void build(){
     landscape=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
-    LinearLayout root=column();root.setBackgroundColor(BLACK);root.setPadding(dp(7),dp(5),dp(7),dp(5));setContentView(root);
-    total=text("TOTAL GÉNÉRAL   "+money(total()),landscape?18:20,BLUE,true);total.setGravity(Gravity.CENTER);total.setBackground(bg(0xff101d2b,9));
-    root.addView(total,new LinearLayout.LayoutParams(-1,dp(landscape?34:40)));
-    LinearLayout body=landscape?row():column();LinearLayout.LayoutParams bodyLp=new LinearLayout.LayoutParams(-1,0,1);bodyLp.topMargin=dp(5);root.addView(body,bodyLp);
+    LinearLayout root=column();root.setBackgroundColor(BLACK);
+    // Keep Android status/navigation bars visible and give them more breathing room.
+    root.setPadding(dp(10),dp(15),dp(10),dp(19));setContentView(root);
     if(landscape){
+      total=text("TOTAL GÉNÉRAL   "+money(total()),18,BLUE,true);total.setGravity(Gravity.CENTER);total.setBackground(bg(0xff101d2b,9));
+      root.addView(total,new LinearLayout.LayoutParams(-1,dp(34)));
+      LinearLayout body=row();LinearLayout.LayoutParams bodyLp=new LinearLayout.LayoutParams(-1,0,1);bodyLp.topMargin=dp(5);root.addView(body,bodyLp);
       LinearLayout lists=row();body.addView(lists,new LinearLayout.LayoutParams(0,-1,2.25f));
       notePane=makeListPane("BILLETS",true);coinPane=makeListPane("PIÈCES",false);
       lists.addView(notePane,new LinearLayout.LayoutParams(0,-1,1));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-1,1.35f);cp.leftMargin=dp(5);lists.addView(coinPane,cp);
       body.addView(makeKeypad(),new LinearLayout.LayoutParams(0,-1,0.9f));
-    } else {
-      LinearLayout tabs=row();tabs.setBackground(bg(PANEL,9));
-      Button a=tab("BILLETS",0),b=tab("PIÈCES",1);tabs.addView(a,new LinearLayout.LayoutParams(0,-1,1));tabs.addView(b,new LinearLayout.LayoutParams(0,-1,1));root.addView(tabs,1,new LinearLayout.LayoutParams(-1,dp(40)));
-      portraitList=column();LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-1,0,1);pl.topMargin=dp(5);root.addView(portraitList,pl);
-      body.addView(makeKeypad(),new LinearLayout.LayoutParams(-1,dp(174)));
-      Button recap=action("VOIR COMPTAGE",0xff24517a);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(37));rp.topMargin=dp(4);root.addView(recap,rp);recap.setOnClickListener(v->showRecap());
-      Button clear=action("EFFACER TOUT",0xff454545);LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-1,dp(34));cl.topMargin=dp(3);root.addView(clear,cl);clear.setOnClickListener(v->confirmClear());
-      refresh();
-    }
-    if(landscape){
       LinearLayout bottom=row();LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(35));bl.topMargin=dp(4);root.addView(bottom,bl);
       Button recap=action("VOIR COMPTAGE",0xff24517a),clear=action("EFFACER TOUT",0xff454545);
       bottom.addView(recap,new LinearLayout.LayoutParams(0,-1,1));LinearLayout.LayoutParams cbl=new LinearLayout.LayoutParams(0,-1,1);cbl.leftMargin=dp(5);bottom.addView(clear,cbl);
+      recap.setOnClickListener(v->showRecap());clear.setOnClickListener(v->confirmClear());refresh();
+    } else {
+      LinearLayout tabs=row();tabs.setBackground(bg(PANEL,9));
+      Button a=tab("BILLETS",0),b=tab("PIÈCES",1);tabs.addView(a,new LinearLayout.LayoutParams(0,-1,1));tabs.addView(b,new LinearLayout.LayoutParams(0,-1,1));
+      root.addView(tabs,new LinearLayout.LayoutParams(-1,dp(42)));
+      portraitList=column();LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-1,0,1);pl.topMargin=dp(7);root.addView(portraitList,pl);
+      total=text("TOTAL GÉNÉRAL   "+money(total()),19,BLUE,true);total.setGravity(Gravity.CENTER);total.setBackground(bg(0xff101d2b,9));
+      LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,dp(43));tl.topMargin=dp(6);tl.bottomMargin=dp(6);root.addView(total,tl);
+      // The keypad expands to use all remaining height.
+      LinearLayout keypad=makeKeypad();root.addView(keypad,new LinearLayout.LayoutParams(-1,0,1));
+      LinearLayout bottom=row();LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(39));bl.topMargin=dp(7);root.addView(bottom,bl);
+      Button recap=action("VOIR COMPTAGE",0xff24517a),clear=action("EFFACER TOUT",0xff454545);
+      bottom.addView(recap,new LinearLayout.LayoutParams(0,-1,1));LinearLayout.LayoutParams cbl=new LinearLayout.LayoutParams(0,-1,1);cbl.leftMargin=dp(6);bottom.addView(clear,cbl);
       recap.setOnClickListener(v->showRecap());clear.setOnClickListener(v->confirmClear());refresh();
     }
   }
@@ -121,5 +126,5 @@ public class MainActivity extends Activity {
     TextView t=text("TOTAL GÉNÉRAL     "+money(total()),19,BLUE,true);t.setGravity(Gravity.CENTER);t.setPadding(0,dp(12),0,dp(8));content.addView(t);
     ScrollView s=new ScrollView(this);s.addView(content);new AlertDialog.Builder(this).setTitle("Récapitulatif du comptage").setView(s).setPositiveButton("FERMER",null).show();
   }
-  void addSummary(LinearLayout p,String title,String[] names,int[] vals,long[] qs){TextView h=text(title,15,BLUE,true);h.setPadding(0,dp(9),0,dp(5));p.addView(h);long subtotal=0;for(int i=0;i<names.length;i++){subtotal+=qs[i]*vals[i];LinearLayout r=row();r.setPadding(dp(8),dp(6),dp(8),dp(6));r.setBackground(bg(PANEL,6));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.bottomMargin=dp(3);p.addView(r,rp);TextView n=text(names[i],15,Color.WHITE,true);r.addView(n,new LinearLayout.LayoutParams(0,-2,1));TextView q=text("× "+qs[i],14,MUTED,false);r.addView(q,new LinearLayout.LayoutParams(dp(65),-2));TextView a=text(money(qs[i]*vals[i]),14,BLUE,true);a.setGravity(Gravity.RIGHT);r.addView(a,new LinearLayout.LayoutParams(dp(95),-2));}TextView sub=text("Sous-total : "+money(subtotal),13,MUTED,true);sub.setGravity(Gravity.RIGHT);sub.setPadding(0,dp(2),0,dp(5));p.addView(sub);}
+  void addSummary(LinearLayout p,String title,String[] names,int[] vals,long[] qs){TextView h=text(title,15,BLUE,true);h.setPadding(0,dp(9),0,dp(5));p.addView(h);long subtotal=0;for(int i=0;i<names.length;i++){subtotal+=qs[i]*vals[i];LinearLayout r=row();r.setPadding(dp(10),dp(10),dp(10),dp(10));r.setBackground(bg(PANEL,6));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.bottomMargin=dp(3);p.addView(r,rp);TextView n=text(names[i],15,Color.WHITE,true);r.addView(n,new LinearLayout.LayoutParams(0,-2,1));TextView q=text("× "+qs[i],17,Color.WHITE,true);q.setGravity(Gravity.CENTER);r.addView(q,new LinearLayout.LayoutParams(dp(88),-2));TextView a=text(money(qs[i]*vals[i]),15,BLUE,true);a.setGravity(Gravity.RIGHT);r.addView(a,new LinearLayout.LayoutParams(dp(105),-2));}TextView sub=text("Sous-total : "+money(subtotal),13,MUTED,true);sub.setGravity(Gravity.RIGHT);sub.setPadding(0,dp(2),0,dp(5));p.addView(sub);}
 }
