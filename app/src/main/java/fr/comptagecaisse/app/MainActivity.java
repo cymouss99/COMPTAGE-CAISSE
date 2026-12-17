@@ -1,419 +1,125 @@
 package fr.comptagecaisse.app;
 
-import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.*;
+import android.content.*;
 import android.content.res.Configuration;
-import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.graphics.Typeface;
+import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
-import android.os.Bundle;
-import android.view.Gravity;
-import android.view.View;
-import android.view.Window;
-import android.widget.Button;
-import android.widget.GridLayout;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private static final int BLACK = Color.BLACK;
-    private static final int PANEL = 0xff171717;
-    private static final int SELECTED = 0xff202f43;
-    private static final int BLUE = 0xff65adff;
-    private static final int GREEN = 0xff16864d;
-    private static final int RED = 0xffbd3434;
-    private static final int MUTED = 0xffb7b7b7;
+  static final int BLACK=Color.BLACK, PANEL=0xff171717, BLUE=0xff65adff, MUTED=0xffbbbbbb, GREEN=0xff16864d, RED=0xffbd3434;
+  final String[] bn={"50 €","20 €","10 €","5 €"};
+  final int[] bv={5000,2000,1000,500};
+  final String[] cn={"2 €","1 €","0,50 €","0,20 €","0,10 €","0,05 €","0,02 €","0,01 €"};
+  final int[] cv={200,100,50,20,10,5,2,1};
+  final int[] noteColors={0xffe6a64c,0xffd77d37,0xffa65e91,0xff8a9dba};
+  long[] nq=new long[4], cq=new long[8];
+  int tab=0, selected=0;
+  String input="";
+  boolean landscape;
+  SharedPreferences prefs;
+  TextView total, entry;
+  LinearLayout notesList, coinsList, portraitList;
+  LinearLayout notePane, coinPane;
 
-    private final String[] noteNames = {"50 €", "20 €", "10 €", "5 €"};
-    private final int[] noteCents = {5000, 2000, 1000, 500};
-    private final String[] coinNames = {"2 €", "1 €", "0,50 €", "0,20 €", "0,10 €", "0,05 €", "0,02 €", "0,01 €"};
-    private final int[] coinCents = {200, 100, 50, 20, 10, 5, 2, 1};
-
-    private int tab = 0, selected = 0;
-    private long[] noteQty = new long[4], coinQty = new long[8];
-    private String currentInput = "";
-    private TextView notesTab, coinsTab, inputDisplay, sumDisplay;
-    private GridLayout denominations;
-    private SharedPreferences savedCounts;
-
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        savedCounts = getSharedPreferences("comptage_caisse", MODE_PRIVATE);
-        Window window = getWindow();
-        window.setStatusBarColor(BLACK);
-        window.setNavigationBarColor(BLACK);
-        window.getDecorView().setSystemUiVisibility(0);
-        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(true);
-
-        if (state != null) {
-            tab = state.getInt("tab", 0);
-            selected = state.getInt("selected", 0);
-            currentInput = state.getString("input", "");
-            long[] n = state.getLongArray("notes");
-            long[] c = state.getLongArray("coins");
-            if (n != null && n.length == 4) noteQty = n;
-            if (c != null && c.length == 8) coinQty = c;
-        } else {
-            tab = savedCounts.getInt("tab", 0);
-            selected = savedCounts.getInt("selected", 0);
-            currentInput = savedCounts.getString("input", "");
-            for (int i = 0; i < noteQty.length; i++) noteQty[i] = savedCounts.getLong("note_" + i, 0);
-            for (int i = 0; i < coinQty.length; i++) coinQty[i] = savedCounts.getLong("coin_" + i, 0);
-        }
-        buildUi();
-        render();
+  @Override public void onCreate(Bundle b) {
+    super.onCreate(b);
+    prefs=getSharedPreferences("comptage_caisse",MODE_PRIVATE);
+    getWindow().setStatusBarColor(BLACK); getWindow().setNavigationBarColor(BLACK);
+    getWindow().getDecorView().setSystemUiVisibility(0);
+    if(Build.VERSION.SDK_INT>=30) getWindow().setDecorFitsSystemWindows(true);
+    if(b!=null){tab=b.getInt("tab",0);selected=b.getInt("selected",0);input=b.getString("input","");long[] n=b.getLongArray("n"),c=b.getLongArray("c");if(n!=null)nq=n;if(c!=null)cq=c;}
+    else {tab=prefs.getInt("tab",0);selected=prefs.getInt("selected",0);input=prefs.getString("input","");for(int i=0;i<4;i++)nq[i]=prefs.getLong("n"+i,0);for(int i=0;i<8;i++)cq[i]=prefs.getLong("c"+i,0);}
+    build();
+  }
+  @Override protected void onSaveInstanceState(Bundle b){b.putInt("tab",tab);b.putInt("selected",selected);b.putString("input",input);b.putLongArray("n",nq);b.putLongArray("c",cq);super.onSaveInstanceState(b);}
+  @Override protected void onPause(){save();super.onPause();}
+  int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
+  GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+  TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,1);t.setGravity(Gravity.CENTER_VERTICAL);return t;}
+  LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+  LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+  void build(){
+    landscape=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+    LinearLayout root=column();root.setBackgroundColor(BLACK);root.setPadding(dp(7),dp(5),dp(7),dp(5));setContentView(root);
+    total=text("TOTAL GÉNÉRAL   "+money(total()),landscape?18:20,BLUE,true);total.setGravity(Gravity.CENTER);total.setBackground(bg(0xff101d2b,9));
+    root.addView(total,new LinearLayout.LayoutParams(-1,dp(landscape?34:40)));
+    LinearLayout body=landscape?row():column();LinearLayout.LayoutParams bodyLp=new LinearLayout.LayoutParams(-1,0,1);bodyLp.topMargin=dp(5);root.addView(body,bodyLp);
+    if(landscape){
+      LinearLayout lists=row();body.addView(lists,new LinearLayout.LayoutParams(0,-1,2.25f));
+      notePane=makeListPane("BILLETS",true);coinPane=makeListPane("PIÈCES",false);
+      lists.addView(notePane,new LinearLayout.LayoutParams(0,-1,1));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-1,1.35f);cp.leftMargin=dp(5);lists.addView(coinPane,cp);
+      body.addView(makeKeypad(),new LinearLayout.LayoutParams(0,-1,0.9f));
+    } else {
+      LinearLayout tabs=row();tabs.setBackground(bg(PANEL,9));root.addView(tabs,new LinearLayout.LayoutParams(-1,dp(40)));
+      Button a=tab("BILLETS",0),b=tab("PIÈCES",1);tabs.addView(a,new LinearLayout.LayoutParams(0,-1,1));tabs.addView(b,new LinearLayout.LayoutParams(0,-1,1));
+      portraitList=column();LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-1,0,1);pl.topMargin=dp(5);root.addView(portraitList,pl);
+      body.addView(makeKeypad(),new LinearLayout.LayoutParams(-1,dp(174)));
+      Button recap=action("VOIR COMPTAGE",0xff24517a);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(37));rp.topMargin=dp(4);root.addView(recap,rp);recap.setOnClickListener(v->showRecap());
+      Button clear=action("EFFACER TOUT",0xff454545);LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-1,dp(34));cl.topMargin=dp(3);root.addView(clear,cl);clear.setOnClickListener(v->confirmClear());
+      refresh();
     }
-
-    @Override protected void onSaveInstanceState(Bundle out) {
-        out.putInt("tab", tab);
-        out.putInt("selected", selected);
-        out.putString("input", currentInput);
-        out.putLongArray("notes", noteQty);
-        out.putLongArray("coins", coinQty);
-        super.onSaveInstanceState(out);
+    if(landscape){
+      LinearLayout bottom=row();LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(35));bl.topMargin=dp(4);root.addView(bottom,bl);
+      Button recap=action("VOIR COMPTAGE",0xff24517a),clear=action("EFFACER TOUT",0xff454545);
+      bottom.addView(recap,new LinearLayout.LayoutParams(0,-1,1));LinearLayout.LayoutParams cbl=new LinearLayout.LayoutParams(0,-1,1);cbl.leftMargin=dp(5);bottom.addView(clear,cbl);
+      recap.setOnClickListener(v->showRecap());clear.setOnClickListener(v->confirmClear());refresh();
     }
-
-    private void buildUi() {
-        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(landscape ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        root.setPadding(dp(10), dp(7), dp(10), dp(7));
-        root.setBackgroundColor(BLACK);
-        root.setGravity(Gravity.CENTER);
-        setContentView(root);
-
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout right = new LinearLayout(this);
-        right.setOrientation(LinearLayout.VERTICAL);
-
-        if (landscape) {
-            root.addView(left, new LinearLayout.LayoutParams(0, -1, 1.25f));
-            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, -1, 0.85f);
-            rp.leftMargin = dp(10);
-            root.addView(right, rp);
-        } else {
-            root.addView(left, new LinearLayout.LayoutParams(-1, 0, 1f));
-            root.addView(right, new LinearLayout.LayoutParams(-1, -2));
-        }
-
-        LinearLayout tabs = new LinearLayout(this);
-        tabs.setOrientation(LinearLayout.HORIZONTAL);
-        tabs.setPadding(dp(3), dp(3), dp(3), dp(3));
-        tabs.setBackground(round(PANEL, 12));
-        left.addView(tabs, new LinearLayout.LayoutParams(-1, dp(44)));
-        notesTab = tabButton("BILLETS", 0);
-        coinsTab = tabButton("PIÈCES", 1);
-        tabs.addView(notesTab, new LinearLayout.LayoutParams(0, -1, 1));
-        tabs.addView(coinsTab, new LinearLayout.LayoutParams(0, -1, 1));
-
-        sumDisplay = new TextView(this);
-        sumDisplay.setTextColor(BLUE);
-        sumDisplay.setTextSize(landscape ? 19 : 21);
-        sumDisplay.setTypeface(null, Typeface.BOLD);
-        sumDisplay.setGravity(Gravity.CENTER);
-        sumDisplay.setBackground(round(0xff101d2b, 10));
-        LinearLayout.LayoutParams sumLp = new LinearLayout.LayoutParams(-1, dp(landscape ? 42 : 46));
-        sumLp.topMargin = dp(6);
-        left.addView(sumDisplay, sumLp);
-
-        denominations = new GridLayout(this);
-        denominations.setColumnCount(2);
-        denominations.setUseDefaultMargins(false);
-        LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(-1, 0, 1);
-        gridLp.topMargin = dp(7);
-        left.addView(denominations, gridLp);
-
-        inputDisplay = new TextView(this);
-        inputDisplay.setTextColor(BLUE);
-        inputDisplay.setTextSize(18);
-        inputDisplay.setTypeface(null, Typeface.BOLD);
-        inputDisplay.setGravity(Gravity.CENTER);
-        inputDisplay.setBackground(round(PANEL, 9));
-        right.addView(inputDisplay, new LinearLayout.LayoutParams(-1, dp(38)));
-
-        String[][] keys = {{"7","8","9"},{"4","5","6"},{"1","2","3"},{"⌫","0","✓"}};
-        for (String[] row : keys) {
-            LinearLayout line = new LinearLayout(this);
-            line.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams lineLp = new LinearLayout.LayoutParams(-1, dp(landscape ? 0 : 42));
-            if (landscape) lineLp.height = 0;
-            lineLp.topMargin = dp(4);
-            if (landscape) lineLp.weight = 1;
-            right.addView(line, lineLp);
-            for (String key : row) {
-                Button b = keyButton(key);
-                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -1, 1);
-                bp.setMargins(dp(2), 0, dp(2), 0);
-                line.addView(b, bp);
-            }
-        }
-
-        Button viewCount = new Button(this);
-        viewCount.setText("VOIR COMPTAGE");
-        viewCount.setTextColor(Color.WHITE);
-        viewCount.setTextSize(13);
-        viewCount.setTypeface(null, Typeface.BOLD);
-        viewCount.setAllCaps(false);
-        viewCount.setBackground(round(0xff24517a, 9));
-        LinearLayout.LayoutParams viewLp = new LinearLayout.LayoutParams(-1, dp(landscape ? 36 : 38));
-        viewLp.topMargin = dp(5);
-        right.addView(viewCount, viewLp);
-        viewCount.setOnClickListener(v -> showCountDialog());
-
-        Button clearAll = new Button(this);
-        clearAll.setText("EFFACER TOUT");
-        clearAll.setTextColor(Color.WHITE);
-        clearAll.setTextSize(13);
-        clearAll.setTypeface(null, Typeface.BOLD);
-        clearAll.setAllCaps(false);
-        clearAll.setBackground(round(0xff454545, 9));
-        LinearLayout.LayoutParams clearLp = new LinearLayout.LayoutParams(-1, dp(landscape ? 38 : 36));
-        clearLp.topMargin = dp(5);
-        right.addView(clearAll, clearLp);
-        clearAll.setOnClickListener(v -> new AlertDialog.Builder(this)
-            .setTitle("Effacer le comptage ?")
-            .setMessage("Toutes les quantités seront remises à zéro.")
-            .setNegativeButton("ANNULER", (d,w) -> {})
-            .setPositiveButton("EFFACER", (d,w) -> {
-                noteQty = new long[4];
-                coinQty = new long[8];
-                currentInput = "";
-                selected = 0;
-                saveCounts();
-                render();
-            }).show());
+  }
+  Button tab(String label,int which){Button b=action(label,tab==which?0xff263c55:PANEL);b.setOnClickListener(v->{commit();tab=which;selected=0;input="";save();refresh();});return b;}
+  Button action(String s,int color){Button b=new Button(this);b.setText(s);b.setTextColor(Color.WHITE);b.setTextSize(12);b.setTypeface(null,1);b.setAllCaps(false);b.setPadding(dp(4),0,dp(4),0);b.setBackground(bg(color,8));return b;}
+  LinearLayout makeListPane(String heading,boolean notes){
+    LinearLayout pane=column();pane.setBackground(bg(0xff0c0c0c,8));TextView h=text(heading,14,BLUE,true);h.setGravity(Gravity.CENTER);pane.addView(h,new LinearLayout.LayoutParams(-1,dp(25)));
+    LinearLayout list=column();if(notes)notesList=list;else coinsList=list;pane.addView(list,new LinearLayout.LayoutParams(-1,0,1));
+    return pane;
+  }
+  void buildRows(LinearLayout list,boolean notes){
+    list.removeAllViews();String[] names=notes?bn:cn;int[] vals=notes?bv:cv;long[] qs=notes?nq:cq;
+    for(int i=0;i<names.length;i++){
+      final int ix=i;LinearLayout line=row();line.setPadding(dp(3),dp(2),dp(4),dp(2));line.setBackground(bg(isSelected(notes,i)?0xff1d2b3b:PANEL,7));
+      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,0,1);lp.setMargins(dp(2),dp(1),dp(2),dp(1));list.addView(line,lp);
+      EuroIcon icon=new EuroIcon(this,notes,notes?noteColors[i]:0xffc7a64e,names[i]);line.addView(icon,new LinearLayout.LayoutParams(dp(notes?67:42),-1));
+      TextView mult=text("×",18,Color.WHITE,true);mult.setGravity(Gravity.CENTER);line.addView(mult,new LinearLayout.LayoutParams(dp(19),-1));
+      long q=qs[i];if(isSelected(notes,i)&&!input.isEmpty())try{q=Long.parseLong(input);}catch(Exception e){}
+      TextView qty=text(""+q,16,Color.WHITE,true);qty.setGravity(Gravity.CENTER);qty.setBackground(bg(0xff292929,5));line.addView(qty,new LinearLayout.LayoutParams(0,-1,1));
+      TextView amount=text(money(q*vals[i]),notes?13:12,BLUE,true);amount.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);line.addView(amount,new LinearLayout.LayoutParams(dp(notes?76:69),-1));
+      line.setOnClickListener(v->{commit();tab=notes?0:1;selected=ix;input="";save();refresh();});
     }
-
-    private TextView tabButton(String label, int which) {
-        TextView t = new TextView(this);
-        t.setText(label);
-        t.setTextSize(14);
-        t.setTypeface(null, Typeface.BOLD);
-        t.setGravity(Gravity.CENTER);
-        t.setTextColor(Color.WHITE);
-        t.setOnClickListener(v -> {
-            commitCurrent();
-            tab = which;
-            selected = 0;
-            currentInput = "";
-            render();
-        });
-        return t;
-    }
-
-    private Button keyButton(String key) {
-        Button b = new Button(this);
-        b.setText(key);
-        b.setTextSize(key.equals("✓") ? 21 : 18);
-        b.setTypeface(null, Typeface.BOLD);
-        b.setTextColor(Color.WHITE);
-        b.setPadding(0, 0, 0, 0);
-        b.setAllCaps(false);
-        b.setBackground(round(key.equals("✓") ? GREEN : key.equals("⌫") ? RED : PANEL, 9));
-        b.setOnClickListener(v -> {
-            if (key.equals("✓")) validateEntry();
-            else if (key.equals("⌫")) {
-                if (!currentInput.isEmpty()) currentInput = currentInput.substring(0, currentInput.length() - 1);
-                saveCounts();
-                render();
-            } else {
-                if (currentInput.length() < 7) currentInput = currentInput.equals("0") ? key : currentInput + key;
-                saveCounts();
-                render();
-            }
-        });
-        return b;
-    }
-
-    private void render() {
-        notesTab.setBackground(round(tab == 0 ? SELECTED : PANEL, 9));
-        coinsTab.setBackground(round(tab == 1 ? SELECTED : PANEL, 9));
-        String[] names = tab == 0 ? noteNames : coinNames;
-        int[] cents = tab == 0 ? noteCents : coinCents;
-        long[] quantities = tab == 0 ? noteQty : coinQty;
-        if (selected >= names.length) selected = 0;
-        denominations.removeAllViews();
-        denominations.setRowCount(names.length / 2);
-        for (int i = 0; i < names.length; i++) addDenomination(i, names, cents, quantities);
-        inputDisplay.setText((currentInput.isEmpty() ? "0" : currentInput) + "     " + names[selected]);
-        sumDisplay.setText("TOTAL GÉNÉRAL   " + money(totalCents()));
-    }
-
-    private void addDenomination(int index, String[] names, int[] cents, long[] quantities) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(3), dp(3), dp(3), dp(3));
-        card.setBackground(round(index == selected ? SELECTED : PANEL, 9));
-        GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
-            GridLayout.spec(index / 2, 1, 1f), GridLayout.spec(index % 2, 1, 1f));
-        lp.width = 0;
-        lp.height = 0;
-        lp.setMargins(dp(3), dp(3), dp(3), dp(3));
-        denominations.addView(card, lp);
-
-        TextView value = new TextView(this);
-        value.setText(names[index]);
-        value.setTextColor(Color.WHITE);
-        value.setTextSize(18);
-        value.setTypeface(null, Typeface.BOLD);
-        value.setGravity(Gravity.CENTER);
-        card.addView(value);
-
-        long qty = quantities[index];
-        if (index == selected && !currentInput.isEmpty()) {
-            try { qty = Long.parseLong(currentInput); } catch (Exception ignored) {}
-        }
-        TextView detail = new TextView(this);
-        detail.setText("× " + qty + "   " + money(qty * cents[index]));
-        detail.setTextColor(index == selected ? BLUE : MUTED);
-        detail.setTextSize(12);
-        detail.setGravity(Gravity.CENTER);
-        card.addView(detail);
-        card.setOnClickListener(v -> {
-            commitCurrent();
-            selected = index;
-            render();
-        });
-    }
-
-    private void showCountDialog() {
-        // Inclure la saisie non encore validée dans le récapitulatif.
-        commitCurrent();
-        render();
-
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(16), dp(8), dp(16), dp(8));
-        content.setBackgroundColor(0xff101010);
-
-        addSummarySection(content, "BILLETS", noteNames, noteCents, noteQty);
-        addSummarySection(content, "PIÈCES", coinNames, coinCents, coinQty);
-
-        TextView total = new TextView(this);
-        total.setText("TOTAL GÉNÉRAL     " + money(totalCents()));
-        total.setTextColor(BLUE);
-        total.setTextSize(19);
-        total.setTypeface(null, Typeface.BOLD);
-        total.setGravity(Gravity.CENTER);
-        total.setPadding(0, dp(14), 0, dp(10));
-        content.addView(total, new LinearLayout.LayoutParams(-1, -2));
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.addView(content);
-        new AlertDialog.Builder(this)
-            .setTitle("Détail du comptage")
-            .setView(scroll)
-            .setPositiveButton("FERMER", (dialog, which) -> {})
-            .show();
-    }
-
-    private void addSummarySection(LinearLayout parent, String title, String[] names, int[] cents, long[] quantities) {
-        TextView heading = new TextView(this);
-        heading.setText(title);
-        heading.setTextColor(BLUE);
-        heading.setTextSize(16);
-        heading.setTypeface(null, Typeface.BOLD);
-        heading.setPadding(0, dp(12), 0, dp(7));
-        parent.addView(heading);
-
-        for (int i = 0; i < names.length; i++) {
-            LinearLayout line = new LinearLayout(this);
-            line.setOrientation(LinearLayout.HORIZONTAL);
-            line.setGravity(Gravity.CENTER_VERTICAL);
-            line.setPadding(dp(10), dp(8), dp(10), dp(8));
-            line.setBackground(round(PANEL, 7));
-            LinearLayout.LayoutParams lineLp = new LinearLayout.LayoutParams(-1, -2);
-            lineLp.bottomMargin = dp(4);
-            parent.addView(line, lineLp);
-
-            TextView denomination = new TextView(this);
-            denomination.setText(names[i]);
-            denomination.setTextColor(Color.WHITE);
-            denomination.setTextSize(16);
-            denomination.setTypeface(null, Typeface.BOLD);
-            line.addView(denomination, new LinearLayout.LayoutParams(0, -2, 1));
-
-            TextView quantity = new TextView(this);
-            quantity.setText("× " + quantities[i]);
-            quantity.setTextColor(MUTED);
-            quantity.setTextSize(15);
-            quantity.setGravity(Gravity.CENTER);
-            line.addView(quantity, new LinearLayout.LayoutParams(dp(75), -2));
-
-            TextView amount = new TextView(this);
-            amount.setText(money(quantities[i] * cents[i]));
-            amount.setTextColor(BLUE);
-            amount.setTextSize(15);
-            amount.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-            line.addView(amount, new LinearLayout.LayoutParams(dp(105), -2));
-        }
-    }
-
-    private void commitCurrent() {
-        if (currentInput.isEmpty()) return;
-        long value = 0;
-        try { value = Long.parseLong(currentInput); } catch (Exception ignored) {}
-        if (tab == 0) noteQty[selected] = value;
-        else coinQty[selected] = value;
-        currentInput = "";
-        saveCounts();
-    }
-
-    @Override protected void onPause() {
-        saveCounts();
-        super.onPause();
-    }
-
-    private void saveCounts() {
-        if (savedCounts == null) return;
-        SharedPreferences.Editor editor = savedCounts.edit();
-        editor.putInt("tab", tab);
-        editor.putInt("selected", selected);
-        editor.putString("input", currentInput);
-        for (int i = 0; i < noteQty.length; i++) editor.putLong("note_" + i, noteQty[i]);
-        for (int i = 0; i < coinQty.length; i++) editor.putLong("coin_" + i, coinQty[i]);
-        editor.apply();
-    }
-
-    private void validateEntry() {
-        commitCurrent();
-        int max = tab == 0 ? noteNames.length : coinNames.length;
-        if (selected < max - 1) selected++;
-        render();
-    }
-
-    private long totalCents() {
-        long total = 0;
-        for (int i = 0; i < noteQty.length; i++) total += noteQty[i] * noteCents[i];
-        for (int i = 0; i < coinQty.length; i++) total += coinQty[i] * coinCents[i];
-        if (!currentInput.isEmpty()) {
-            long live = 0;
-            try { live = Long.parseLong(currentInput); } catch (Exception ignored) {}
-            if (tab == 0) total += (live - noteQty[selected]) * noteCents[selected];
-            else total += (live - coinQty[selected]) * coinCents[selected];
-        }
-        return total;
-    }
-
-    private String money(long cents) {
-        return String.format(Locale.FRANCE, "%,.2f €", cents / 100.0).replace('\u00a0', ' ');
-    }
-
-    private GradientDrawable round(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        return d;
-    }
-
-    private int dp(int value) {
-        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
-    }
+  }
+  boolean isSelected(boolean notes,int i){return (notes?tab==0:tab==1)&&selected==i;}
+  class EuroIcon extends View{
+    Paint p=new Paint(3);boolean bill;int color;String label;
+    EuroIcon(Context c,boolean b,int col,String s){super(c);bill=b;color=col;label=s;}
+    protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth(),h=getHeight();p.setColor(color);if(bill){RectF r=new RectF(2, h*.22f,w-2,h*.78f);c.drawRoundRect(r,dp(4),dp(4),p);p.setColor(0x55ffffff);p.setStyle(Paint.Style.STROKE);c.drawRoundRect(r,dp(4),dp(4),p);c.drawOval(new RectF(w*.35f,h*.28f,w*.65f,h*.72f),p);p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(dp(12));c.drawText(label,w/2,h*.58f,p);}else{float r=Math.min(w*.42f,h*.40f);p.setColor(color);c.drawCircle(w/2,h/2,r,p);p.setColor(0xfff4df9b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1.5f));c.drawCircle(w/2,h/2,r*.78f,p);p.setStyle(Paint.Style.FILL);p.setColor(0xff342a13);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(dp(11));c.drawText(label,w/2,h/2+dp(4),p);}}
+  }
+  LinearLayout makeKeypad(){
+    LinearLayout box=column();box.setPadding(dp(4),dp(3),dp(4),dp(3));box.setBackground(bg(0xff0d0d0d,8));
+    entry=text("SAISIE : "+(input.isEmpty()?"0":input),14,BLUE,true);entry.setGravity(Gravity.CENTER);entry.setBackground(bg(PANEL,7));box.addView(entry,new LinearLayout.LayoutParams(-1,dp(31)));
+    String[][] keys={{"7","8","9"},{"4","5","6"},{"1","2","3"},{"⌫","0","✓"}};
+    for(String[] rr:keys){LinearLayout r=row();LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,0,1);rp.topMargin=dp(3);box.addView(r,rp);for(String k:rr){Button b=action(k,k.equals("✓")?GREEN:k.equals("⌫")?RED:PANEL);b.setTextSize(k.equals("✓")?20:17);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,-1,1);bp.setMargins(dp(2),0,dp(2),0);r.addView(b,bp);b.setOnClickListener(v->key(k));}}
+    return box;
+  }
+  void key(String k){if(k.equals("✓")){commit();int max=tab==0?4:8;if(selected<max-1)selected++;}else if(k.equals("⌫")){if(!input.isEmpty())input=input.substring(0,input.length()-1);}else if(input.length()<7)input=input.equals("0")?k:input+k;save();refresh();}
+  void commit(){if(!input.isEmpty()){long q=0;try{q=Long.parseLong(input);}catch(Exception e){}if(tab==0)nq[selected]=q;else cq[selected]=q;input="";save();}}
+  void refresh(){
+    if(total!=null)total.setText("TOTAL GÉNÉRAL   "+money(total()));
+    if(landscape){buildRows(notesList,true);buildRows(coinsList,false);}
+    else if(portraitList!=null){portraitList.removeAllViews();LinearLayout p=makeListPane(tab==0?"BILLETS":"PIÈCES",tab==0);if(tab==0)notesList=(LinearLayout)p.getChildAt(1);else coinsList=(LinearLayout)p.getChildAt(1);portraitList.addView(p,new LinearLayout.LayoutParams(-1,-1));buildRows(tab==0?notesList:coinsList,tab==0);}
+    if(entry!=null)entry.setText("SAISIE : "+(input.isEmpty()?"0":input)+"     "+(tab==0?bn[selected]:cn[selected]));
+  }
+  long total(){long t=0;for(int i=0;i<4;i++)t+=nq[i]*bv[i];for(int i=0;i<8;i++)t+=cq[i]*cv[i];if(!input.isEmpty())try{long q=Long.parseLong(input);t+=(q-(tab==0?nq[selected]:cq[selected]))*(tab==0?bv[selected]:cv[selected]);}catch(Exception e){}return t;}
+  String money(long c){return String.format(Locale.FRANCE,"%,.2f €",c/100.0).replace('\u00a0',' ');}
+  void save(){if(prefs==null)return;SharedPreferences.Editor e=prefs.edit().putInt("tab",tab).putInt("selected",selected).putString("input",input);for(int i=0;i<4;i++)e.putLong("n"+i,nq[i]);for(int i=0;i<8;i++)e.putLong("c"+i,cq[i]);e.apply();}
+  void confirmClear(){new AlertDialog.Builder(this).setTitle("Effacer le comptage ?").setMessage("Toutes les quantités seront remises à zéro.").setNegativeButton("ANNULER",null).setPositiveButton("EFFACER",(d,w)->{nq=new long[4];cq=new long[8];input="";selected=0;save();refresh();}).show();}
+  void showRecap(){
+    commit();refresh();LinearLayout content=column();content.setPadding(dp(12),dp(8),dp(12),dp(8));content.setBackgroundColor(0xff101010);
+    addSummary(content,"BILLETS",bn,bv,nq);addSummary(content,"PIÈCES",cn,cv,cq);
+    TextView t=text("TOTAL GÉNÉRAL     "+money(total()),19,BLUE,true);t.setGravity(Gravity.CENTER);t.setPadding(0,dp(12),0,dp(8));content.addView(t);
+    ScrollView s=new ScrollView(this);s.addView(content);new AlertDialog.Builder(this).setTitle("Récapitulatif du comptage").setView(s).setPositiveButton("FERMER",null).show();
+  }
+  void addSummary(LinearLayout p,String title,String[] names,int[] vals,long[] qs){TextView h=text(title,15,BLUE,true);h.setPadding(0,dp(9),0,dp(5));p.addView(h);long subtotal=0;for(int i=0;i<names.length;i++){subtotal+=qs[i]*vals[i];LinearLayout r=row();r.setPadding(dp(8),dp(6),dp(8),dp(6));r.setBackground(bg(PANEL,6));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.bottomMargin=dp(3);p.addView(r,rp);TextView n=text(names[i],15,Color.WHITE,true);r.addView(n,new LinearLayout.LayoutParams(0,-2,1));TextView q=text("× "+qs[i],14,MUTED,false);r.addView(q,new LinearLayout.LayoutParams(dp(65),-2));TextView a=text(money(qs[i]*vals[i]),14,BLUE,true);a.setGravity(Gravity.RIGHT);r.addView(a,new LinearLayout.LayoutParams(dp(95),-2));}TextView sub=text("Sous-total : "+money(subtotal),13,MUTED,true);sub.setGravity(Gravity.RIGHT);sub.setPadding(0,dp(2),0,dp(5));p.addView(sub);}
 }
