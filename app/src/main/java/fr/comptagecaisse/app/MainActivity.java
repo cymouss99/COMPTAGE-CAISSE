@@ -14,6 +14,7 @@ import android.view.Window;
 import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.Locale;
 
@@ -143,6 +144,18 @@ public class MainActivity extends Activity {
             }
         }
 
+        Button viewCount = new Button(this);
+        viewCount.setText("VOIR COMPTAGE");
+        viewCount.setTextColor(Color.WHITE);
+        viewCount.setTextSize(13);
+        viewCount.setTypeface(null, Typeface.BOLD);
+        viewCount.setAllCaps(false);
+        viewCount.setBackground(round(0xff24517a, 9));
+        LinearLayout.LayoutParams viewLp = new LinearLayout.LayoutParams(-1, dp(landscape ? 36 : 38));
+        viewLp.topMargin = dp(5);
+        right.addView(viewCount, viewLp);
+        viewCount.setOnClickListener(v -> showCountDialog());
+
         Button clearAll = new Button(this);
         clearAll.setText("EFFACER TOUT");
         clearAll.setTextColor(Color.WHITE);
@@ -255,6 +268,80 @@ public class MainActivity extends Activity {
             selected = index;
             render();
         });
+    }
+
+    private void showCountDialog() {
+        // Inclure la saisie non encore validée dans le récapitulatif.
+        commitCurrent();
+        render();
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(16), dp(8), dp(16), dp(8));
+        content.setBackgroundColor(0xff101010);
+
+        addSummarySection(content, "BILLETS", noteNames, noteCents, noteQty);
+        addSummarySection(content, "PIÈCES", coinNames, coinCents, coinQty);
+
+        TextView total = new TextView(this);
+        total.setText("TOTAL GÉNÉRAL     " + money(totalCents()));
+        total.setTextColor(BLUE);
+        total.setTextSize(19);
+        total.setTypeface(null, Typeface.BOLD);
+        total.setGravity(Gravity.CENTER);
+        total.setPadding(0, dp(14), 0, dp(10));
+        content.addView(total, new LinearLayout.LayoutParams(-1, -2));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(content);
+        new AlertDialog.Builder(this)
+            .setTitle("Détail du comptage")
+            .setView(scroll)
+            .setPositiveButton("FERMER", (dialog, which) -> {})
+            .show();
+    }
+
+    private void addSummarySection(LinearLayout parent, String title, String[] names, int[] cents, long[] quantities) {
+        TextView heading = new TextView(this);
+        heading.setText(title);
+        heading.setTextColor(BLUE);
+        heading.setTextSize(16);
+        heading.setTypeface(null, Typeface.BOLD);
+        heading.setPadding(0, dp(12), 0, dp(7));
+        parent.addView(heading);
+
+        for (int i = 0; i < names.length; i++) {
+            LinearLayout line = new LinearLayout(this);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setPadding(dp(10), dp(8), dp(10), dp(8));
+            line.setBackground(round(PANEL, 7));
+            LinearLayout.LayoutParams lineLp = new LinearLayout.LayoutParams(-1, -2);
+            lineLp.bottomMargin = dp(4);
+            parent.addView(line, lineLp);
+
+            TextView denomination = new TextView(this);
+            denomination.setText(names[i]);
+            denomination.setTextColor(Color.WHITE);
+            denomination.setTextSize(16);
+            denomination.setTypeface(null, Typeface.BOLD);
+            line.addView(denomination, new LinearLayout.LayoutParams(0, -2, 1));
+
+            TextView quantity = new TextView(this);
+            quantity.setText("× " + quantities[i]);
+            quantity.setTextColor(MUTED);
+            quantity.setTextSize(15);
+            quantity.setGravity(Gravity.CENTER);
+            line.addView(quantity, new LinearLayout.LayoutParams(dp(75), -2));
+
+            TextView amount = new TextView(this);
+            amount.setText(money(quantities[i] * cents[i]));
+            amount.setTextColor(BLUE);
+            amount.setTextSize(15);
+            amount.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+            line.addView(amount, new LinearLayout.LayoutParams(dp(105), -2));
+        }
     }
 
     private void commitCurrent() {
