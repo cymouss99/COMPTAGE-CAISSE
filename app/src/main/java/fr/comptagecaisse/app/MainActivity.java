@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
     landscape=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
     LinearLayout root=column();root.setBackgroundColor(BLACK);
     // Keep Android status/navigation bars visible and give them more breathing room.
-    root.setPadding(dp(10),dp(15),dp(10),dp(19));setContentView(root);
+    root.setPadding(dp(14),dp(22),dp(14),dp(24));setContentView(root);
     if(landscape){
       total=text("TOTAL GÉNÉRAL   "+money(total()),18,BLUE,true);total.setGravity(Gravity.CENTER);total.setBackground(bg(0xff101d2b,9));
       root.addView(total,new LinearLayout.LayoutParams(-1,dp(34)));
@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
   void confirmClear(){new AlertDialog.Builder(this).setTitle("Effacer le comptage ?").setMessage("Toutes les quantités seront remises à zéro.").setNegativeButton("ANNULER",null).setPositiveButton("EFFACER",(d,w)->{nq=new long[4];cq=new long[8];input="";selected=0;save();refresh();}).show();}
   void showRecap(){
     commit();refresh();
-    LinearLayout content=column();content.setPadding(dp(10),dp(8),dp(10),dp(8));content.setBackgroundColor(0xff101010);
+    LinearLayout content=column();content.setPadding(dp(14),dp(14),dp(14),dp(14));content.setBackgroundColor(Color.BLACK);
     LinearLayout rows;
     if(landscape){
       rows=row();
@@ -164,20 +164,24 @@ public class MainActivity extends Activity {
     }
     TextView t=text(money(total()),22,BLUE,true);t.setGravity(Gravity.CENTER);t.setPadding(0,dp(9),0,dp(4));
     content.addView(t,new LinearLayout.LayoutParams(-1,dp(45)));
-    AlertDialog dialog=new AlertDialog.Builder(this).setView(content).setPositiveButton("FERMER",null).create();
+    AlertDialog dialog=new AlertDialog.Builder(this).setView(content).create();
+    Button close=action("FERMER",RED);
+    LinearLayout.LayoutParams closeLp=new LinearLayout.LayoutParams(dp(160),dp(46));closeLp.gravity=Gravity.CENTER;closeLp.topMargin=dp(8);
+    content.addView(close,closeLp);
+    close.setOnClickListener(v->dialog.dismiss());
     dialog.show();
     android.view.Window window=dialog.getWindow();
     if(window!=null){
       android.util.DisplayMetrics dm=new android.util.DisplayMetrics();getWindowManager().getDefaultDisplay().getMetrics(dm);
       window.setBackgroundDrawableResource(android.R.color.transparent);
-      window.setLayout((int)(dm.widthPixels*.96f),(int)(dm.heightPixels*(landscape?.91f:.88f)));
+      window.setLayout((int)(dm.widthPixels*(landscape?.96f:.98f)),(int)(dm.heightPixels*(landscape?.91f:.95f)));
     }
   }
   LinearLayout recapColumn(boolean notes){
     LinearLayout col=column();String[] names=notes?bn:cn;int[] vals=notes?bv:cv;long[] qs=notes?nq:cq;
     for(int i=0;i<names.length;i++){
       LinearLayout r=row();r.setPadding(dp(4),dp(2),dp(5),dp(2));r.setBackground(bg(PANEL,6));
-      LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,0,1);rp.setMargins(dp(2),dp(2),dp(2),dp(2));col.addView(r,rp);
+      LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(notes?48:44));rp.setMargins(dp(2),dp(3),dp(2),dp(3));col.addView(r,rp);
       ImageView image=recapImage(notes,i,notes?70:48);
       r.addView(image,new LinearLayout.LayoutParams(dp(notes?70:48),-1));
       TextView n=text(names[i],14,Color.WHITE,true);r.addView(n,new LinearLayout.LayoutParams(0,-2,1));
