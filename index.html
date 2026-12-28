@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Application de comptage de caisse en euros, utilisable hors connexion.">
+  <title>Comptage caisse</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar"><h1>COMPTAGE CAISSE</h1><span id="saveState" aria-live="polite">Sauvegarde locale</span></header>
+    <nav class="tabs" aria-label="Type de monnaie">
+      <button class="tab active" id="tabNotes" type="button">BILLETS</button>
+      <button class="tab" id="tabCoins" type="button">PIÈCES</button>
+    </nav>
+    <section class="workspace">
+      <section class="lists">
+        <section class="denom-panel" id="notesPanel"><h2>BILLETS</h2><div class="denom-list" id="notesList"></div></section>
+        <section class="denom-panel" id="coinsPanel"><h2>PIÈCES</h2><div class="denom-list" id="coinsList"></div></section>
+      </section>
+      <section class="controls">
+        <div class="entry" id="entry">SAISIE : 0</div>
+        <div class="keypad" aria-label="Clavier numérique">
+          <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+          <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+          <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+          <button class="erase" data-key="⌫" aria-label="Retour arrière">⌫</button><button data-key="0">0</button><button class="validate" data-key="✓" aria-label="Valider et passer à la coupure suivante">✓</button>
+        </div>
+      </section>
+    </section>
+    <section class="total-card"><span>TOTAL GÉNÉRAL</span><strong id="total">0,00 €</strong></section>
+    <footer class="actions">
+      <button class="primary" id="recapBtn">VOIR COMPTAGE</button>
+      <button class="secondary" id="clearBtn">EFFACER COMPTAGE</button>
+    </footer>
+  </main>
+  <dialog id="recapDialog" class="dialog">
+    <div class="dialog-inner">
+      <h2>RÉCAPITULATIF</h2>
+      <div class="recap-columns"><section><h3>BILLETS</h3><div id="recapNotes"></div></section><section><h3>PIÈCES</h3><div id="recapCoins"></div></section></div>
+      <div class="recap-total"><span>TOTAL GÉNÉRAL</span><strong id="recapTotal">0,00 €</strong></div>
+      <button class="close" id="closeRecap">FERMER</button>
+    </div>
+  </dialog>
+  <dialog id="clearDialog" class="dialog confirm-dialog">
+    <div class="dialog-inner"><h2>Effacer le comptage ?</h2><p>Toutes les quantités seront remises à zéro.</p><div class="confirm-actions"><button id="cancelClear">ANNULER</button><button class="danger" id="confirmClear">EFFACER</button></div></div>
+  </dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>
