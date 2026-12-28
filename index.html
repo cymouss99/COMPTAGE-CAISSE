@@ -19,9 +19,10 @@
     </nav>
     <section class="workspace">
       <section class="lists">
-        <section class="denom-panel" id="notesPanel"><h2>BILLETS</h2><div class="denom-list" id="notesList"></div></section>
+        <section class="denom-panel active" id="notesPanel"><h2>BILLETS</h2><div class="denom-list" id="notesList"></div></section>
         <section class="denom-panel" id="coinsPanel"><h2>PIÈCES</h2><div class="denom-list" id="coinsList"></div></section>
       </section>
+      <section class="total-card"><span>TOTAL GÉNÉRAL</span><strong id="total">0,00 €</strong></section>
       <section class="controls">
         <div class="entry" id="entry">SAISIE : 0</div>
         <div class="keypad" aria-label="Clavier numérique">
@@ -31,7 +32,7 @@
           <button class="erase" data-key="⌫" aria-label="Retour arrière">⌫</button><button data-key="0">0</button><button class="validate" data-key="✓" aria-label="Valider et passer à la coupure suivante">✓</button>
         </div>
       </section>
-      <section class="total-card"><span>TOTAL GÉNÉRAL</span><strong id="total">0,00 €</strong></section>
+    </section>
     <footer class="actions">
       <button class="primary" id="recapBtn">VOIR COMPTAGE</button>
       <button class="secondary" id="clearBtn">EFFACER COMPTAGE</button>
