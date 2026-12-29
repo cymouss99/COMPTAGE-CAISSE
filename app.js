@@ -1,22 +1,22 @@
 'use strict';
 const NOTES=[{name:'50 €',cents:5000},{name:'20 €',cents:2000},{name:'10 €',cents:1000},{name:'5 €',cents:500}];
-const COINS=[{name:'2 €',cents:200},{name:'1 €',cents:100},{name:'0,50 €',cents:50},{name:'0,20 €',cents:20},{name:'0,10 €',cents:10},{name:'0,05 €',cents:5},{name:'0,02 €',cents:2},{name:'0,01 €',cents:1}];
+const COINS=[{name:'2 €',cents:200},{name:'0,10 €',cents:10},{name:'1 €',cents:100},{name:'0,05 €',cents:5},{name:'0,50 €',cents:50},{name:'0,02 €',cents:2},{name:'0,20 €',cents:20},{name:'0,01 €',cents:1}];
 const KEY='comptage-caisse-web-v1';
 let state={notes:Array(4).fill(0),coins:Array(8).fill(0),tab:0,selected:0,input:''};
 const $=id=>document.getElementById(id);
 const activeItems=()=>state.tab===0?NOTES:COINS;
 const activeCounts=()=>state.tab===0?state.notes:state.coins;
 const euro=cents=>(cents/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){state.notes=Array.isArray(saved.notes)&&saved.notes.length===4?saved.notes.map(validCount):state.notes;state.coins=Array.isArray(saved.coins)&&saved.coins.length===8?saved.coins.map(validCount):state.coins;state.tab=saved.tab===1?1:0;state.selected=Math.max(0,Math.min(Number(saved.selected)||0,(state.tab===0?3:7)));state.input=String(saved.input||'').replace(/\D/g,'').slice(0,7);}}catch(e){}}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){state.notes=Array.isArray(saved.notes)&&saved.notes.length===4?saved.notes.map(validCount):state.notes;state.coins=Array.isArray(saved.coins)&&saved.coins.length===8?(saved.coinOrderVersion===2?saved.coins.map(validCount):[saved.coins[0],saved.coins[4],saved.coins[1],saved.coins[5],saved.coins[2],saved.coins[6],saved.coins[3],saved.coins[7]].map(validCount)):state.coins;state.tab=saved.tab===1?1:0;state.selected=Math.max(0,Math.min(Number(saved.selected)||0,(state.tab===0?3:7)));state.input=String(saved.input||'').replace(/\D/g,'').slice(0,7);}}catch(e){}}
 function validCount(v){const n=Number(v);return Number.isSafeInteger(n)&&n>=0?n:0}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('saveState').textContent='Sauvegardé';}catch(e){$('saveState').textContent='Sauvegarde indisponible';}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...state,coinOrderVersion:2}));$('saveState').textContent='Sauvegardé';}catch(e){$('saveState').textContent='Sauvegarde indisponible';}}
 function currentTotal(){let sum=0;NOTES.forEach((x,i)=>sum+=state.notes[i]*x.cents);COINS.forEach((x,i)=>sum+=state.coins[i]*x.cents);if(state.input){const items=activeItems(),counts=activeCounts(),i=state.selected;sum+=(Number(state.input)-(counts[i]||0))*items[i].cents;}return Math.max(0,sum);}
 function setTab(tab){commit();state.tab=tab;state.selected=0;state.input='';render();}
 function rowHTML(item,count,kind,index,selected){return '<button class="denom-row'+(selected?' selected':'')+'" type="button" data-kind="'+kind+'" data-index="'+index+'"><span class="denom-name">'+item.name+'</span><span class="multiply">×</span><span class="quantity">'+count+'</span><span class="amount">'+euro(count*item.cents)+'</span></button>';}
 function renderList(kind){const items=kind==='notes'?NOTES:COINS,counts=kind==='notes'?state.notes:state.coins;return items.map((item,i)=>{const selected=(state.tab===(kind==='notes'?0:1)&&state.selected===i);let count=counts[i];if(selected&&state.input)count=Number(state.input);return rowHTML(item,count,kind,i,selected);}).join('');}
 function render(){const landscape=window.matchMedia('(orientation: landscape) and (min-width: 560px)').matches;$('notesList').innerHTML=renderList('notes');$('coinsList').innerHTML=renderList('coins');$('notesPanel').classList.toggle('active',landscape||state.tab===0);$('coinsPanel').classList.toggle('active',landscape||state.tab===1);$('tabNotes').classList.toggle('active',state.tab===0);$('tabCoins').classList.toggle('active',state.tab===1);$('total').textContent=euro(currentTotal());save();}
 function commit(){if(state.input){activeCounts()[state.selected]=validCount(state.input);state.input='';}}
-function key(k){if(k==='✓'){commit();if(state.selected<activeItems().length-1)state.selected++;}else if(k==='⌫'){state.input=state.input.slice(0,-1);}else if(state.input.length<7){state.input=(state.input==='0'?'':state.input)+k;}render();}
+function key(k){if(k==='✓'){commit();if(state.selected<activeItems().length-1)state.selected++;}else if(k==='⌫'){state.input='';activeCounts()[state.selected]=0;}else if(state.input.length<7){state.input=(state.input==='0'?'':state.input)+k;}render();}
 function fillRecap(kind){const items=kind==='notes'?NOTES:COINS,counts=kind==='notes'?state.notes:state.coins;return items.map((x,i)=>'<div class="recap-row"><span class="name">'+x.name+'</span><span class="qty">× '+counts[i]+'</span><span class="sum">'+euro(counts[i]*x.cents)+'</span></div>').join('');}
 function showRecap(){commit();render();$('recapNotes').innerHTML=fillRecap('notes');$('recapCoins').innerHTML=fillRecap('coins');$('recapTotal').textContent=euro(currentTotal());$('recapDialog').showModal();}
 function clearAll(){state.notes=Array(4).fill(0);state.coins=Array(8).fill(0);state.selected=0;state.input='';render();$('clearDialog').close();}
