@@ -39,10 +39,10 @@
   </main>
   <dialog id="recapDialog" class="dialog">
     <div class="dialog-inner">
-      <h2>RÉCAPITULATIF</h2>
+      <h2>COMPTAGE</h2><p class="recap-date" id="recapDate"></p>
       <div class="recap-columns"><section><h3>BILLETS</h3><div id="recapNotes"></div></section><section><h3>PIÈCES</h3><div id="recapCoins"></div></section></div>
       <div class="recap-total"><span>TOTAL</span><strong id="recapTotal">0,00 €</strong></div>
-      <button class="close" id="closeRecap">FERMER</button>
+      <div class="recap-actions"><button class="save-sheet" id="saveToSheets">ENREGISTRER</button><button class="clear-recap" id="clearRecap">EFFACER</button></div><p class="recap-save-state" id="recapSaveState" aria-live="polite"></p><button class="close" id="closeRecap">FERMER</button>
     </div>
   </dialog>
   <dialog id="clearDialog" class="dialog confirm-dialog">
