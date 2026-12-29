@@ -45,3 +45,14 @@ html,body{margin:0;min-height:100%;background:#000}body{min-height:100dvh;oversc
   #coinsPanel .quantity{font-size:15px;flex-basis:34px;}
   #coinsPanel .amount{font-size:12px;min-width:58px;}
 }
+
+
+/* Pièces : caractères nettement plus grands, dimensions des cases inchangées */
+#coinsPanel .denom-name{font-size:clamp(18px,3vw,22px);font-weight:900;letter-spacing:.1px;}
+#coinsPanel .quantity{font-size:20px;font-weight:900;}
+#coinsPanel .amount{font-size:15px;font-weight:900;min-width:64px;}
+@media(orientation:landscape) and (min-width:560px){
+  #coinsPanel .denom-name{font-size:17px;}
+  #coinsPanel .quantity{font-size:17px;}
+  #coinsPanel .amount{font-size:13px;min-width:58px;}
+}
