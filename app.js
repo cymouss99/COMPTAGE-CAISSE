@@ -1,4 +1,5 @@
 'use strict';
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbzhYdgmQ7-3rNT1AfOcDnxqow8zR3fYcZLXdXfQGUD03e1ZuujCGWgQgQbOa-i9gZTY/exec';
 const NOTES=[{name:'50 €',cents:5000},{name:'20 €',cents:2000},{name:'10 €',cents:1000},{name:'5 €',cents:500}];
 const COINS=[{name:'2 €',cents:200},{name:'0,10 €',cents:10},{name:'1 €',cents:100},{name:'0,05 €',cents:5},{name:'0,50 €',cents:50},{name:'0,02 €',cents:2},{name:'0,20 €',cents:20},{name:'0,01 €',cents:1}];
 const KEY='comptage-caisse-web-v1';
@@ -18,12 +19,13 @@ function render(){const landscape=window.matchMedia('(orientation: landscape) an
 function commit(){if(state.input){activeCounts()[state.selected]=validCount(state.input);state.input='';}}
 function key(k){if(k==='✓'){commit();if(state.selected<activeItems().length-1)state.selected++;}else if(k==='⌫'){state.input='';activeCounts()[state.selected]=0;}else if(state.input.length<7){state.input=(state.input==='0'?'':state.input)+k;}render();}
 function fillRecap(kind){const items=kind==='notes'?NOTES:COINS,counts=kind==='notes'?state.notes:state.coins;return items.map((x,i)=>'<div class="recap-row"><span class="name">'+x.name+'</span><span class="qty">× '+counts[i]+'</span><span class="sum">'+euro(counts[i]*x.cents)+'</span></div>').join('');}
-function showRecap(){commit();render();$('recapNotes').innerHTML=fillRecap('notes');$('recapCoins').innerHTML=fillRecap('coins');$('recapTotal').textContent=euro(currentTotal());$('recapDialog').showModal();}
+function showRecap(){commit();render();$('recapNotes').innerHTML=fillRecap('notes');$('recapCoins').innerHTML=fillRecap('coins');$('recapTotal').textContent=euro(currentTotal());$('recapDate').textContent=new Date().toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});$('recapSaveState').textContent='';$('recapDialog').showModal();}
+async function saveToSheets(){commit();render();const counts={};[...NOTES,...COINS].forEach((item,i)=>{const count=i<NOTES.length?state.notes[i]:state.coins[i-NOTES.length];counts[item.name.replace(/\\s/g,'')]=count;});const payload={total:currentTotal()/100,counts};$('saveToSheets').disabled=true;$('recapSaveState').textContent='Envoi en cours…';try{await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});$('recapSaveState').textContent='Demande d’enregistrement envoyée';}catch(error){$('recapSaveState').textContent='Envoi impossible — réessayez';}finally{$('saveToSheets').disabled=false;}}
 function clearAll(){state.notes=Array(4).fill(0);state.coins=Array(8).fill(0);state.selected=0;state.input='';render();$('clearDialog').close();}
 $('tabNotes').addEventListener('click',()=>setTab(0));$('tabCoins').addEventListener('click',()=>setTab(1));
 document.querySelector('.keypad').addEventListener('click',e=>{const b=e.target.closest('button[data-key]');if(b)key(b.dataset.key);});
 document.querySelector('.lists').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(!b)return;commit();state.tab=b.dataset.kind==='notes'?0:1;state.selected=Number(b.dataset.index);state.input='';render();});
-$('recapBtn').addEventListener('click',showRecap);$('closeRecap').addEventListener('click',()=>$('recapDialog').close());$('clearBtn').addEventListener('click',()=>$('clearDialog').showModal());$('cancelClear').addEventListener('click',()=>$('clearDialog').close());$('confirmClear').addEventListener('click',clearAll);
+$('recapBtn').addEventListener('click',showRecap);$('closeRecap').addEventListener('click',()=>$('recapDialog').close());$('saveToSheets').addEventListener('click',saveToSheets);$('clearRecap').addEventListener('click',()=>{$('recapDialog').close();$('clearDialog').showModal();});$('clearBtn').addEventListener('click',()=>$('clearDialog').showModal());$('cancelClear').addEventListener('click',()=>$('clearDialog').close());$('confirmClear').addEventListener('click',clearAll);
 window.addEventListener('orientationchange',render);window.addEventListener('resize',render);
 window.addEventListener('keydown',e=>{if($('recapDialog').open||$('clearDialog').open)return;if(/^[0-9]$/.test(e.key)){key(e.key);e.preventDefault();}else if(e.key==='Backspace'){key('⌫');e.preventDefault();}else if(e.key==='Enter'){key('✓');e.preventDefault();}});
 load();render();
