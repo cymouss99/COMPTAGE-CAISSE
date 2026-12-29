@@ -18,3 +18,17 @@ html,body{margin:0;min-height:100%;background:#000}body{min-height:100dvh;oversc
 #coinsPanel .quantity{flex:0 0 34px;padding:6px 1px;font-size:14px;}
 #coinsPanel .amount{width:auto;min-width:58px;font-size:clamp(10px,1.7vw,13px);}
 @media(orientation:landscape) and (min-width:560px){#coinsPanel .denom-list{grid-template-rows:repeat(4,minmax(0,1fr));gap:3px;}#coinsPanel .denom-row{gap:3px;padding:1px 3px;}#coinsPanel .denom-name{font-size:11px;}#coinsPanel .quantity{flex-basis:28px;padding:3px 1px;font-size:11px;}#coinsPanel .amount{min-width:48px;font-size:9px;}}
+
+
+/* Sélection verte et contraste renforcé pour les zones de comptage */
+.denom-row{background:#242424;border-color:#444;}
+.denom-row.selected{background:#14532d;border:2px solid #35d06f;color:#fff;}
+.denom-row.selected .quantity{background:#0b351d;color:#fff;border:1px solid #48df7c;}
+.quantity{background:#383838;color:#fff;border:1px solid #555;}
+.amount{color:#8fc7ff;}
+.keypad button{background:#303030;border:1px solid #555;box-shadow:0 2px 0 #111;color:#fff;}
+.keypad .erase{background:#b32626;border-color:#ef6666;}
+.keypad .validate{background:#08783b;border-color:#42d879;}
+.total-card{background:#172b40;border:1px solid #315777;color:#b9dcff;}
+.actions .primary{background:#185b91;border:1px solid #4d9bd8;}
+.actions .secondary{background:#555;border:1px solid #888;}
