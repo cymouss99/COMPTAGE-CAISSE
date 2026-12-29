@@ -32,3 +32,16 @@ html,body{margin:0;min-height:100%;background:#000}body{min-height:100dvh;oversc
 .total-card{background:#172b40;border:1px solid #315777;color:#b9dcff;}
 .actions .primary{background:#185b91;border:1px solid #4d9bd8;}
 .actions .secondary{background:#555;border:1px solid #888;}
+
+/* Lecture renforcée : typographie plus grande sans modifier les dimensions des boutons */
+.denom-name{font-size:clamp(17px,2.8vw,21px);}
+.denom-row .quantity{font-size:18px;}
+.denom-row .amount{font-size:15px;}
+#coinsPanel .denom-name{font-size:clamp(15px,2.4vw,18px);font-weight:900;}
+#coinsPanel .quantity{font-size:17px;font-weight:900;flex-basis:38px;}
+#coinsPanel .amount{font-size:13px;font-weight:800;min-width:64px;}
+@media(orientation:landscape) and (min-width:560px){
+  #coinsPanel .denom-name{font-size:15px;}
+  #coinsPanel .quantity{font-size:15px;flex-basis:34px;}
+  #coinsPanel .amount{font-size:12px;min-width:58px;}
+}
