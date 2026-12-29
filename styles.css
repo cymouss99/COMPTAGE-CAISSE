@@ -56,3 +56,14 @@ html,body{margin:0;min-height:100%;background:#000}body{min-height:100dvh;oversc
   #coinsPanel .quantity{font-size:17px;}
   #coinsPanel .amount{font-size:13px;min-width:58px;}
 }
+
+
+/* Ajustement : les textes des pièces restent entièrement dans leurs cases */
+#coinsPanel .denom-name{font-size:clamp(14px,2.1vw,16px);font-weight:900;letter-spacing:0;min-width:0;overflow:hidden;text-overflow:clip;}
+#coinsPanel .quantity{font-size:16px;font-weight:800;flex-basis:34px;padding:4px 1px;}
+#coinsPanel .amount{font-size:12px;font-weight:800;min-width:52px;}
+@media(orientation:landscape) and (min-width:560px){
+  #coinsPanel .denom-name{font-size:13px;}
+  #coinsPanel .quantity{font-size:14px;flex-basis:30px;}
+  #coinsPanel .amount{font-size:11px;min-width:46px;}
+}
