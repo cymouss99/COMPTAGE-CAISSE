@@ -71,3 +71,66 @@ html,body{margin:0;min-height:100%;background:#000}body{min-height:100dvh;oversc
 
 /* Numéro de version près du titre */
 .topbar #appVersion{font-size:10px;font-weight:800;color:#8fc7ff;align-self:center;margin-left:5px;white-space:nowrap;}
+
+
+/* Contraste et typographie maximisés dans les cases, sans changer leur taille */
+.denom-row{
+  background:#292929;
+  border:1px solid #666;
+  color:#fff;
+}
+.denom-row.selected{
+  background:#14532d;
+  border:2px solid #55f08b;
+  color:#fff;
+}
+.denom-row.selected .quantity{
+  background:#092b18;
+  border-color:#55f08b;
+  color:#fff;
+}
+.denom-name{
+  font-size:clamp(19px,3.2vw,23px);
+  font-weight:900;
+  color:#fff;
+}
+.denom-row .multiply{font-size:20px;color:#fff;}
+.denom-row .quantity{
+  font-size:20px;
+  font-weight:900;
+  color:#fff;
+  background:#414141;
+  border:1px solid #777;
+}
+.denom-row .amount{
+  font-size:15px;
+  font-weight:900;
+  color:#a8d7ff;
+}
+#coinsPanel .denom-name{
+  font-size:clamp(17px,2.7vw,20px);
+  font-weight:900;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+}
+#coinsPanel .quantity{
+  flex:0 0 36px;
+  font-size:18px;
+  font-weight:900;
+  padding:4px 1px;
+}
+#coinsPanel .amount{
+  min-width:56px;
+  font-size:13px;
+  font-weight:900;
+  color:#a8d7ff;
+}
+@media(orientation:landscape) and (min-width:560px){
+  .denom-name{font-size:18px;}
+  .denom-row .quantity{font-size:16px;}
+  .denom-row .amount{font-size:13px;}
+  #coinsPanel .denom-name{font-size:15px;}
+  #coinsPanel .quantity{flex-basis:30px;font-size:15px;}
+  #coinsPanel .amount{min-width:48px;font-size:11px;}
+}
